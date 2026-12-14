@@ -1,107 +1,151 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>會考會不會考會 - 暑假作業展</title>
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #f0f0f0; 
-        }
-
-        /* 主視覺容器：設定背景圖 */
-        .container {
-            position: relative;
-            width: 1920px; /* 請依據您 Canva 下載的實際像素調整 */
-            height: 1080px; 
-            background-image: url('background.png'); 
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center;
-            max-width: 100vw;
-            max-height: 100vh;
-        }
-
-        /* 圖片播放框：使用絕對定位覆蓋在背景圖的指定位置 */
-        .photo-frame {
-            position: absolute;
-            /* ⚠️ 這裡的 top, left, width, height 需要根據您的灰色八角形邊框位置進行數值微調 */
-            top: 26%;   
-            left: 50%;
-            transform: translateX(-50%); /* 確保水平置中 */
-            width: 32%;  
-            height: 60%; 
-            
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden; 
-        }
-
-        /* 照片本身的樣式 */
-        .photo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain; /* contain: 完整顯示不裁切；若要填滿框框可改為 cover */
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>翰林 4 模 (35–50) 互動語音教學網</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-    <div class="container">
-        <!-- 輪播圖片的顯示區塊 -->
-        <div class="photo-frame">
-            <img id="slideshow" src="photos/1.jpg" alt="暑假作業展示">
+  <!-- ================= TOP HEADER ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎧</div>
+        <div>
+          <h1 class="brand-title">翰林 4 模 (35–50) 互動語音教學</h1>
+          <div class="brand-sub">題目2・92 題完整解答・語音朗讀・麥克風跟讀評分・原卷測驗</div>
         </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="deck-switcher" aria-label="切換考卷範圍">
+          <a href="index.html" class="deck-link">卷一 (1–34)</a>
+          <a href="index2.html" class="deck-link active">卷二 (35–50)</a>
+        </nav>
+
+        <div class="voice-controls-pill" title="選擇英文發音人聲與朗讀速度">
+          <span>🗣️</span>
+          <select id="voiceSelect" aria-label="選擇發音人聲">
+            <option value="">載入語音中...</option>
+          </select>
+          <select id="speedSelect" class="speed-select" aria-label="選擇朗讀語速">
+            <option value="0.72">0.7x 慢速</option>
+            <option value="0.92" selected>0.9x 教學</option>
+            <option value="1.05">1.0x 正常</option>
+            <option value="1.22">1.2x 挑戰</option>
+          </select>
+        </div>
+
+        <button id="answerSheetBtn" class="icon-btn">📋 完整解答表</button>
+        <button id="themeToggleBtn" class="icon-btn">🌙 深色</button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        // 1. 設定您的 GitHub 儲存庫資訊
-        const githubUser = 'foredu987-lang'; // GitHub 帳號
-        const githubRepo = '2026SW';         // 儲存庫名稱
-        const folderPath = 'photos';         // 圖片資料夾名稱
-        const displayTime = 3000;            // 切換時間 (3000 = 3秒)
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="app-main">
+    <!-- Progress Overview Banner -->
+    <section class="stats-banner" aria-label="學習進度總覽">
+      <div>
+        <div class="progress-head">
+          <span class="progress-label">📊 學習精熟度追蹤（自動儲存於本機瀏覽器）</span>
+          <span id="progressNumbers" class="progress-numbers">0 / 92 題精熟 (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+      <div class="stats-pills">
+        <div class="stat-chip mastered">
+          <strong id="statMastered">0</strong>
+          <span>已精熟</span>
+        </div>
+        <div class="stat-chip starred">
+          <strong id="statStarred">0</strong>
+          <span>待加強</span>
+        </div>
+        <div class="stat-chip">
+          <strong id="statTotal">92</strong>
+          <span>總題數</span>
+        </div>
+      </div>
+    </section>
 
-        const apiUrl = `https://api.github.com/repos/${githubUser}/${githubRepo}/contents/${folderPath}`;
-        const imgElement = document.getElementById('slideshow');
-        
-        let imageList = [];
-        let currentIndex = 0;
+    <!-- Mode Navigation -->
+    <nav class="mode-nav" aria-label="學習模式切換">
+      <button class="mode-tab active" data-mode="cards">
+        🔊 語音單字卡 <span class="mode-badge">92 題詳解</span>
+      </button>
+      <button class="mode-tab" data-mode="coach">
+        🎤 AI 語音跟讀評分 <span class="mode-badge">口說練習</span>
+      </button>
+      <button class="mode-tab" data-mode="worksheet">
+        ✍️ 原卷填空測驗 <span class="mode-badge">即時批改</span>
+      </button>
+      <button class="mode-tab" data-mode="listening">
+        🎧 聽力拼字挑戰 <span class="mode-badge">聽音辨義</span>
+      </button>
+      <button class="mode-tab" data-mode="passages">
+        📖 原文同步朗讀 <span class="mode-badge">4 篇精讀</span>
+      </button>
+    </nav>
 
-        // 2. 透過 GitHub API 自動取得資料夾內的檔案清單
-        fetch(apiUrl)
-            .then(response => response.json())
-            .then(data => {
-                // 過濾出圖片檔 (排除非圖片檔案)，並建立清單
-                imageList = data
-                    .filter(item => item.name.match(/\.(jpg|jpeg|png|gif)$/i))
-                    .map(item => item.name);
+    <!-- Section Filter & Search Bar -->
+    <section id="filterBar" class="filter-bar" aria-label="單元與條件篩選">
+      <div id="sectionPills" class="section-pills"></div>
+      <div class="search-tools">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="搜尋題號、英文或中文..."
+            aria-label="搜尋題目"
+          />
+        </div>
+        <select id="statusFilterSelect" class="icon-btn" aria-label="狀態篩選" style="padding:0 10px;">
+          <option value="all">顯示：全部題目</option>
+          <option value="unmastered">只看：尚未精熟</option>
+          <option value="starred">只看：★ 待加強</option>
+          <option value="fill">只看：中翻英填空</option>
+          <option value="meaning">只看：英翻中詞義</option>
+        </select>
+      </div>
+    </section>
 
-                if (imageList.length > 0) {
-                    // 載入第一張圖片
-                    imgElement.src = `photos/${imageList[currentIndex]}`;
-                    
-                    // 3. 啟動自動輪播
-                    setInterval(() => {
-                        currentIndex++;
-                        if (currentIndex >= imageList.length) {
-                            currentIndex = 0;
-                        }
-                        imgElement.src = `photos/${imageList[currentIndex]}`;
-                    }, displayTime);
-                } else {
-                    console.error("資料夾內找不到圖片檔案");
-                }
-            })
-            .catch(error => console.error("無法取得資料夾內容:", error));
-    </script>
+    <!-- Dynamic Mode View Container -->
+    <section id="viewContainer"></section>
+  </main>
 
+  <!-- Floating Phrase Popover (for Passage Reader) -->
+  <aside id="phrasePopover" class="phrase-popover" role="dialog" aria-label="重點片語詳解"></aside>
+
+  <!-- Printable Full Answer Sheet Modal -->
+  <div id="answerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="完整解答總表">
+    <div class="modal-sheet">
+      <div class="modal-head no-print">
+        <div>
+          <strong style="font-size:1.05rem;">📋 翰林 4 模 (35–50) 完整解答總表（共 92 題）</strong>
+          <div style="font-size:0.8rem;color:var(--text-muted);">可點擊喇叭聽發音、一鍵複製文字或列印講義</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="copyAnswersBtn" class="icon-btn">📄 複製全部</button>
+          <button id="printAnswersBtn" class="icon-btn primary">🖨️ 列印解答</button>
+          <button id="closeAnswerModal" class="icon-btn">✕ 關閉</button>
+        </div>
+      </div>
+      <div id="answerModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data2.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
